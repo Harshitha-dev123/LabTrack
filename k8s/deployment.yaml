@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: labtrack
+  labels: { app: labtrack }
+spec:
+  replicas: 1                 # SQLite on a RWO volume => single replica
+  strategy:
+    type: Recreate            # avoid two pods mounting the same volume
+  selector:
+    matchLabels: { app: labtrack }
+  template:
+    metadata:
+      labels: { app: labtrack }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "5000"
+    spec:
+      securityContext:
+        runAsUser: 10001
+        runAsNonRoot: true
+        fsGroup: 10001
+      containers:
+        - name: labtrack
+          image: labtrack:latest
+          imagePullPolicy: IfNotPresent   # image is loaded into Minikube, not pulled
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DATABASE
+              value: /data/labtrack.db
+            - name: SECRET_KEY
+              valueFrom: { secretKeyRef: { name: labtrack-secret, key: SECRET_KEY } }
+            - name: ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: labtrack-secret, key: ADMIN_PASSWORD } }
+          readinessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: labtrack-pvc
