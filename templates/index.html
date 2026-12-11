@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero glass">
+  <div>
+    <span class="pill">Smart Laboratory Management</span>
+    <h1>Book lab equipment.<br><span class="grad">Fix issues faster.</span></h1>
+    <p class="lead">LabTrack lets students reserve oscilloscopes, microcontroller kits and more, while admins approve requests and keep every device in top shape.</p>
+    <div class="actions">
+      {% if session.user_id %}
+        <a class="btn btn-lg" href="{{ url_for('dashboard') }}">Open dashboard</a>
+      {% else %}
+        <a class="btn btn-lg" href="{{ url_for('register') }}">Get started</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div><strong>{{ stats.types }}</strong><span>Equipment types</span></div>
+    <div><strong>{{ stats.units }}</strong><span>Units in the lab</span></div>
+    <div><strong>{{ stats.bookings }}</strong><span>Bookings made</span></div>
+  </div>
+</section>
+
+<section class="grid-3">
+  <div class="card glass"><h3>⚡ Instant booking</h3><p class="muted">Pick equipment, choose dates, and send a request in seconds.</p></div>
+  <div class="card glass"><h3>✅ Safe approvals</h3><p class="muted">Admins approve with live stock checks, so there is no overbooking.</p></div>
+  <div class="card glass"><h3>🛠 Maintenance tracking</h3><p class="muted">Report faults and follow them from Reported to Resolved.</p></div>
+</section>
+
+<h2>Equipment preview</h2>
+<section class="grid">
+  {% for e in preview %}
+  <article class="card glass equip">
+    <div class="equip-head"><h3>{{ e.name }}</h3><span class="badge badge-cat">{{ e.category }}</span></div>
+    <p class="muted">{{ e.description }}</p>
+    <span class="badge badge-approved">{{ e.available }} / {{ e.quantity }} available</span>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

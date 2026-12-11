@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge %}
+{% block title %}Maintenance{% endblock %}
+{% block content %}
+<h1>Maintenance reports</h1>
+<section class="card glass">
+  <h3>Report an issue</h3>
+  <form method="post" class="stack">
+    <label>Equipment
+      <select name="equipment_id" required>
+        {% for i in items %}<option value="{{ i.id }}">{{ i.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Describe the problem
+      <textarea name="description" rows="3" minlength="10" maxlength="1000" required></textarea>
+    </label>
+    <button class="btn btn-danger">Submit report</button>
+  </form>
+</section>
+<h2>My reports</h2>
+<section class="card glass table-wrap">
+  <table>
+    <tr><th>#</th><th>Equipment</th><th>Description</th><th>Reported</th><th>Status</th></tr>
+    {% for i in issues %}
+    <tr><td>{{ i.id }}</td><td>{{ i.equipment_name }}</td><td>{{ i.description }}</td><td>{{ i.created_at }}</td><td>{{ status_badge(i.status) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No reports yet.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

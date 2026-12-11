@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import equipment_card with context %}
+{% block title %}Equipment{% endblock %}
+{% block content %}
+<h1>Equipment catalog</h1>
+<form method="get" class="filters glass">
+  <input type="text" name="q" placeholder="Search equipment…" value="{{ q }}">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="btn">Filter</button>
+</form>
+<section class="grid">
+  {% for e in items %}{{ equipment_card(e) }}{% else %}<p class="muted">No equipment matches your search.</p>{% endfor %}
+</section>
+{% endblock %}

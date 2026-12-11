@@ -1,0 +1,43 @@
+
+{% macro status_badge(s) %}
+<span class="badge badge-{{ s|lower|replace(' ', '-') }}">{{ s }}</span>
+{% endmacro %}
+
+{% macro equipment_card(e) %}
+<article class="card glass equip">
+  <div class="equip-head">
+    <h3>{{ e.name }}</h3>
+    <span class="badge badge-cat">{{ e.category }}</span>
+  </div>
+  <p class="muted">{{ e.description }}</p>
+  <span class="badge {{ 'badge-approved' if e.available > 0 else 'badge-rejected' }}">
+    {{ e.available }} / {{ e.quantity }} available
+  </span>
+  {% if session.user_id %}
+  <details>
+    <summary>Book this equipment</summary>
+    <form method="post" action="{{ url_for('book_equipment', eid=e.id) }}" class="stack">
+      <label>Quantity
+        <input type="number" name="quantity" min="1" max="{{ [e.available, 1]|max }}" value="1" required>
+      </label>
+      <div class="row">
+        <label>From <input type="date" name="start_date" min="{{ today }}" value="{{ today }}" required></label>
+        <label>To <input type="date" name="end_date" min="{{ today }}" value="{{ today }}" required></label>
+      </div>
+      <label>Purpose <input type="text" name="purpose" maxlength="200" placeholder="e.g. EC-301 lab experiment" required></label>
+      <button class="btn" {% if e.available < 1 %}disabled{% endif %}>Request booking</button>
+    </form>
+  </details>
+  <details>
+    <summary>Report an issue</summary>
+    <form method="post" action="{{ url_for('maintenance') }}" class="stack">
+      <input type="hidden" name="equipment_id" value="{{ e.id }}">
+      <label>What's wrong?
+        <textarea name="description" rows="3" minlength="10" maxlength="1000" required></textarea>
+      </label>
+      <button class="btn btn-danger">Submit report</button>
+    </form>
+  </details>
+  {% endif %}
+</article>
+{% endmacro %}

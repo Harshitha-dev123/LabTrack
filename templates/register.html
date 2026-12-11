@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="auth glass">
+  <h2>Create your account</h2>
+  <form method="post" class="stack">
+    <label>Full name <input type="text" name="name" value="{{ name or '' }}" required></label>
+    <label>Email <input type="email" name="email" value="{{ email or '' }}" required></label>
+    <label>Password <input type="password" name="password" minlength="6" required></label>
+    <label>Confirm password <input type="password" name="confirm" minlength="6" required></label>
+    <button class="btn">Register</button>
+  </form>
+  <p class="muted">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+</section>
+{% endblock %}

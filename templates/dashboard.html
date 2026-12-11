@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import equipment_card, status_badge with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Student Dashboard</h1>
+<section class="grid-3">
+  <div class="card glass stat"><strong>{{ bookings|selectattr('status', 'equalto', 'Pending')|list|length }}</strong><span>Pending bookings</span></div>
+  <div class="card glass stat"><strong>{{ bookings|selectattr('status', 'equalto', 'Approved')|list|length }}</strong><span>Approved bookings</span></div>
+  <div class="card glass stat"><strong>{{ issues|rejectattr('status', 'equalto', 'Resolved')|list|length }}</strong><span>Open reports</span></div>
+</section>
+
+<h2>Available equipment</h2>
+<section class="grid">
+  {% for e in equipment %}{{ equipment_card(e) }}{% endfor %}
+</section>
+
+<h2>My Bookings</h2>
+<section class="card glass table-wrap">
+  <table>
+    <tr><th>#</th><th>Equipment</th><th>Qty</th><th>Dates</th><th>Purpose</th><th>Status</th></tr>
+    {% for b in bookings %}
+    <tr><td>{{ b.id }}</td><td>{{ b.equipment_name }}</td><td>{{ b.quantity }}</td>
+        <td>{{ b.start_date }} → {{ b.end_date }}</td><td>{{ b.purpose }}</td><td>{{ status_badge(b.status) }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No bookings yet.</td></tr>{% endfor %}
+  </table>
+</section>
+
+<h2>My Maintenance Reports</h2>
+<section class="card glass table-wrap">
+  <table>
+    <tr><th>#</th><th>Equipment</th><th>Description</th><th>Status</th></tr>
+    {% for i in issues %}
+    <tr><td>{{ i.id }}</td><td>{{ i.equipment_name }}</td><td>{{ i.description }}</td><td>{{ status_badge(i.status) }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No reports yet.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

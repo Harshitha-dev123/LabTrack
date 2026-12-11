@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<h1>My Bookings</h1>
+<section class="card glass table-wrap">
+  <table>
+    <tr><th>#</th><th>Equipment</th><th>Qty</th><th>From</th><th>To</th><th>Purpose</th><th>Status</th></tr>
+    {% for b in bookings %}
+    <tr><td>{{ b.id }}</td><td>{{ b.equipment_name }}</td><td>{{ b.quantity }}</td>
+        <td>{{ b.start_date }}</td><td>{{ b.end_date }}</td><td>{{ b.purpose }}</td><td>{{ status_badge(b.status) }}</td></tr>
+    {% else %}<tr><td colspan="7" class="muted">No bookings yet. <a href="{{ url_for('equipment') }}">Browse equipment</a>.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

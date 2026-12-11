@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Administrator Dashboard</h1>
+
+<h2>Pending booking requests ({{ pending|length }})</h2>
+<section class="card glass table-wrap">
+  <table>
+    <tr><th>#</th><th>Student</th><th>Equipment</th><th>Qty</th><th>Dates</th><th>Purpose</th><th>Actions</th></tr>
+    {% for b in pending %}
+    <tr><td>{{ b.id }}</td><td>{{ b.user_name }}</td><td>{{ b.equipment_name }}</td><td>{{ b.quantity }}</td>
+      <td>{{ b.start_date }} → {{ b.end_date }}</td><td>{{ b.purpose }}</td>
+      <td class="actions-cell">
+        <form class="inline" method="post" action="{{ url_for('admin_booking_action', bid=b.id, action='approve') }}"><button class="btn btn-sm btn-ok">Approve</button></form>
+        <form class="inline" method="post" action="{{ url_for('admin_booking_action', bid=b.id, action='reject') }}"><button class="btn btn-sm btn-danger">Reject</button></form>
+      </td></tr>
+    {% else %}<tr><td colspan="7" class="muted">No pending requests 🎉</td></tr>{% endfor %}
+  </table>
+</section>
+
+<h2>Active (approved) bookings</h2>
+<section class="card glass table-wrap">
+  <table>
+    <tr><th>#</th><th>Student</th><th>Equipment</th><th>Qty</th><th>Dates</th><th>Status</th><th></th></tr>
+    {% for b in active %}
+    <tr><td>{{ b.id }}</td><td>{{ b.user_name }}</td><td>{{ b.equipment_name }}</td><td>{{ b.quantity }}</td>
+      <td>{{ b.start_date }} → {{ b.end_date }}</td><td>{{ status_badge(b.status) }}</td>
+      <td><form class="inline" method="post" action="{{ url_for('admin_booking_action', bid=b.id, action='return') }}"><button class="btn btn-sm">Mark returned</button></form></td></tr>
+    {% else %}<tr><td colspan="7" class="muted">Nothing checked out.</td></tr>{% endfor %}
+  </table>
+</section>
+
+<h2>Maintenance issues</h2>
+<section class="card glass table-wrap">
+  <table>
+    <tr><th>#</th><th>Equipment</th><th>Reported by</th><th>Description</th><th>Status</th><th>Update</th></tr>
+    {% for i in issues %}
+    <tr><td>{{ i.id }}</td><td>{{ i.equipment_name }}</td><td>{{ i.user_name }}</td><td>{{ i.description }}</td>
+      <td>{{ status_badge(i.status) }}</td>
+      <td>
+        <form class="inline-form" method="post" action="{{ url_for('admin_issue_status', iid=i.id) }}">
+          <select name="status">{% for s in statuses %}<option {{ 'selected' if s == i.status }}>{{ s }}</option>{% endfor %}</select>
+          <button class="btn btn-sm">Save</button>
+        </form>
+      </td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No issues reported.</td></tr>{% endfor %}
+  </table>
+</section>
+
+<h2>Equipment inventory</h2>
+<section class="card glass">
+  <h3>Add new equipment</h3>
+  <form method="post" action="{{ url_for('admin_add_equipment') }}" class="stack">
+    <div class="row">
+      <label>Name <input type="text" name="name" required></label>
+      <label>Category <input type="text" name="category" required></label>
+    </div>
+    <div class="row">
+      <label>Quantity <input type="number" name="quantity" min="0" max="1000" value="1" required></label>
+      <label>Description <input type="text" name="description"></label>
+    </div>
+    <button class="btn">Add equipment</button>
+  </form>
+</section>
+<section class="card glass table-wrap" style="margin-top:18px">
+  <table>
+    <tr><th>Name</th><th>Category</th><th>Available / Total</th><th>Set total stock</th></tr>
+    {% for e in items %}
+    <tr><td>{{ e.name }}</td><td>{{ e.category }}</td><td>{{ e.available }} / {{ e.quantity }}</td>
+      <td>
+        <form class="inline-form" method="post" action="{{ url_for('admin_adjust_stock', eid=e.id) }}">
+          <input type="number" name="quantity" min="0" max="1000" value="{{ e.quantity }}" required>
+          <button class="btn btn-sm">Update</button>
+        </form>
+      </td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}
